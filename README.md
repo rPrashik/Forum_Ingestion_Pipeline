@@ -104,6 +104,18 @@ Linked fields depend on page availability and markup. The mapper initializes con
 
 Normalized profiles go to `forum_profiles`, and discovery records go to `discovered_users`. Open Kibana at `http://localhost:5601` after the local services start. Once a profile has been indexed, create a data view for `forum_profiles` and use `scraped_at` as its time field to browse documents in Discover.
 
+### Kibana screenshots
+
+The screenshots show 12 synthetic profiles indexed using the project schema.
+
+**Discover** shows the ingestion timeline and profile activity fields.
+
+![Kibana Discover with a timeline and synthetic forum profile rows](docs/images/kibana-discover.png)
+
+**Document details** shows the JSON stored for one synthetic profile.
+
+![Kibana document details with JSON for a synthetic forum profile](docs/images/kibana-document.png)
+
 ## Authorized use and privacy
 
 Use only accounts, pages, UID ranges, and request rates explicitly approved by the site operator. Start with a small URL list and one worker, accounting for the extra requests to linked pages across all processes. Stop on rate-limit responses or access blocks and respect access controls. Keep credentials, session data, HTML captures, and collected profile records out of version control. Limit access to indexed data and retain only the profile fields needed for the authorized purpose.

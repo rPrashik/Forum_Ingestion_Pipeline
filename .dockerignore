@@ -1,0 +1,57 @@
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+.venv/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project specific
+debug_login.html
+logs/
+data/*.txt
+checkpoint.json
+*.bat
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Keep local configuration and runtime data out of image layers
+.env.*
+.aws/
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*
+cookies*
+session*.json
+data/
+.pytest_cache/

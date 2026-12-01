@@ -1,0 +1,5 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+elasticsearch==8.17.1
+pika==1.4.2
+tzdata==2026.3

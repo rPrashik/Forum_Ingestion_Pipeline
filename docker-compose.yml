@@ -1,0 +1,382 @@
+services:
+
+  # RabbitMQ for message queue
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: rabbitmq
+    hostname: rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+    ports:
+      - "127.0.0.1:5672:5672"      # AMQP port
+      - "127.0.0.1:15672:15672"    # Management UI
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch for data storage
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    container_name: elasticsearch
+    hostname: elasticsearch
+
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+
+    ports:
+      - "127.0.0.1:9200:9200"
+      - "127.0.0.1:9300:9300"
+
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana for visualization
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.3
+    container_name: kibana
+    hostname: kibana
+
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+
+    ports:
+      - "127.0.0.1:5601:5601"
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Main application service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_app
+    hostname: app
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      # Add your forum credentials here
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "main.py"]
+
+  # Profile Worker 1
+  worker_1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_1
+    hostname: worker_1
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 2
+  worker_2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_2
+    hostname: worker_2
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 3
+  worker_3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_3
+    hostname: worker_3
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 4
+  worker_4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_4
+    hostname: worker_4
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 5
+  worker_5:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_5
+    hostname: worker_5
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 6
+  worker_6:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_6
+    hostname: worker_6
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 7
+  worker_7:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_7
+    hostname: worker_7
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 8
+  worker_8:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_8
+    hostname: worker_8
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+  # Profile Worker 9
+  worker_9:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raid_forum_worker_9
+    hostname: worker_9
+
+    environment:
+      - ELASTICSEARCH_HOST=http://elasticsearch:9200
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+      - FORUM_USERNAME=${FORUM_USERNAME:-}
+      - FORUM_PASSWORD=${FORUM_PASSWORD:-}
+
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker.profile_worker"]
+
+volumes:
+  elasticsearch_data:
+  rabbitmq_data:
+
+networks:
+  default:
+    name: raid_forum_network
